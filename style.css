@@ -369,6 +369,53 @@ body {
     color: var(--ink-3);
 }
 
+.order-box {
+    display: flex;
+    gap: 6px;
+}
+
+.order-box input {
+    flex: 1;
+    min-width: 0;
+    height: 38px;
+    padding: 0 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #100e0b;
+    color: var(--ink);
+    font: inherit;
+    font-size: 12.5px;
+}
+
+.order-box .btn {
+    height: 38px;
+}
+
+.announce {
+    position: absolute;
+    top: 52px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 7;
+    max-width: 92%;
+    padding: 8px 14px;
+    border-radius: 12px;
+    background: rgba(232, 102, 10, 0.94);
+    color: #17120c;
+    font-size: 12.5px;
+    font-weight: 700;
+    text-align: center;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+}
+
+.announce[hidden] {
+    display: none;
+}
+
+.order-box.mic {
+    margin-top: 2px;
+}
+
 .drawer-body {
     display: flex;
     flex-direction: column;
