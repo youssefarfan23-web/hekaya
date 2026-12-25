@@ -836,14 +836,9 @@ body {
 }
 
 @media (min-width: 900px) {
-    /* الأسهم هي التحكم الأساسي على كل الأجهزة — بتفضل ظاهرة على الكمبيوتر */
+    /* على الكمبيوتر: أسهم الكيبورد هي التحكم — لوحة الأسهم للموبايل بس */
     .bar {
-        display: flex;
-        max-width: 520px;
-        margin: 0 auto;
-        border-radius: 14px;
-        border: 1px solid var(--line);
-        margin-bottom: 10px;
+        display: none;
     }
 
     .stage {
