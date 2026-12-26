@@ -547,6 +547,129 @@
       window.__save = { snap: snap, load: load };
     }
 
+    // ===== شاشة الدخول: المبنى من بره =====
+    function initGate(H) {
+      if (document.getElementById('hekgate')) return;
+      var svg = '' +
+'<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">' +
+'<defs>' +
+'<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f2740"/><stop offset=".42" stop-color="#3c6b8e"/><stop offset=".72" stop-color="#d99a63"/><stop offset="1" stop-color="#f6cd9c"/></linearGradient>' +
+'<linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1d6472"/><stop offset=".45" stop-color="#0f3a44"/><stop offset="1" stop-color="#0a2830"/></linearGradient>' +
+'<linearGradient id="glassSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0a2b33"/><stop offset="1" stop-color="#061e25"/></linearGradient>' +
+'<linearGradient id="turq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7ff0e3"/><stop offset="1" stop-color="#1d8f95"/></linearGradient>' +
+'<linearGradient id="chrome" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef4f7"/><stop offset=".5" stop-color="#a6b7c1"/><stop offset="1" stop-color="#66787f"/></linearGradient>' +
+'<linearGradient id="lawn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#33603a"/><stop offset="1" stop-color="#1d3822"/></linearGradient>' +
+'<linearGradient id="road" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e343b"/><stop offset="1" stop-color="#1a1f25"/></linearGradient>' +
+'<linearGradient id="scrim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#05090d" stop-opacity="0"/><stop offset=".45" stop-color="#05090d" stop-opacity=".55"/><stop offset="1" stop-color="#05090d" stop-opacity=".93"/></linearGradient>' +
+'<radialGradient id="sun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffdca8" stop-opacity=".9"/><stop offset="1" stop-color="#ffdca8" stop-opacity="0"/></radialGradient>' +
+'<radialGradient id="warm" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffcf94" stop-opacity=".9"/><stop offset="1" stop-color="#ffcf94" stop-opacity="0"/></radialGradient>' +
+'<radialGradient id="vig" cx=".5" cy=".42" r=".78"><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></radialGradient>' +
+'<filter id="glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>' +
+'</defs>' +
+'<rect width="1600" height="900" fill="url(#sky)"/>' +
+'<circle cx="1310" cy="470" r="230" fill="url(#sun)"/>' +
+'<g opacity=".34" fill="#0c2133">' +
+'<rect x="40" y="470" width="120" height="180"/><rect x="180" y="515" width="86" height="135"/><rect x="292" y="452" width="66" height="198"/>' +
+'<rect x="1246" y="486" width="104" height="164"/><rect x="1372" y="524" width="76" height="126"/><rect x="1468" y="470" width="96" height="180"/>' +
+'</g>' +
+'<rect x="0" y="620" width="1600" height="280" fill="url(#lawn)"/>' +
+'<rect x="0" y="742" width="1600" height="16" fill="#949ba2"/>' +
+'<rect x="0" y="758" width="1600" height="88" fill="url(#road)"/>' +
+'<g stroke="#e6dcc8" stroke-width="3" stroke-dasharray="26 22" opacity=".5"><line x1="0" y1="802" x2="1600" y2="802"/></g>' +
+'<rect x="0" y="846" width="1600" height="54" fill="#232a30"/>' +
+'<rect x="0" y="846" width="1600" height="5" fill="#3d474f"/>' +
+'<polygon points="1218,118 1292,158 1292,620 1218,620" fill="url(#glassSide)" stroke="#4c5b64" stroke-width="3"/>' +
+'<rect x="380" y="100" width="840" height="520" fill="url(#glass)" stroke="url(#chrome)" stroke-width="9"/>' +
+'<g opacity=".55" stroke="#2fb7b0" stroke-width="2">' +
+'<line x1="380" y1="208" x2="1220" y2="208"/><line x1="380" y1="318" x2="1220" y2="318"/><line x1="380" y1="428" x2="1220" y2="428"/><line x1="380" y1="536" x2="1220" y2="536"/>' +
+'<line x1="470" y1="100" x2="470" y2="620"/><line x1="560" y1="100" x2="560" y2="620"/><line x1="650" y1="100" x2="650" y2="620"/><line x1="920" y1="100" x2="920" y2="620"/><line x1="1010" y1="100" x2="1010" y2="620"/><line x1="1100" y1="100" x2="1100" y2="620"/>' +
+'</g>' +
+'<g opacity=".30" stroke="#2fb7b0" stroke-width="1.5">' +
+'<line x1="1292" y1="208" x2="1292" y2="620"/><line x1="1255" y1="160" x2="1255" y2="620"/>' +
+'</g>' +
+'<rect x="380" y="92" width="840" height="16" fill="url(#chrome)"/>' +
+'<rect x="380" y="108" width="840" height="7" fill="url(#turq)" opacity=".95"/>' +
+'<rect x="1218" y="118" width="74" height="9" fill="url(#turq)" opacity=".8"/>' +
+'<g filter="url(#glow)">' +
+'<text x="800" y="286" text-anchor="middle" font-family="Tahoma,Segoe UI,sans-serif" font-size="104" font-weight="bold" fill="#f5fbff" letter-spacing="3">حكاية</text>' +
+'</g>' +
+'<g transform="translate(632,250)"><circle r="33" fill="url(#turq)" opacity=".96"/><path d="M-10,-14 L14,0 L-10,14 Z" fill="#06262c"/></g>' +
+'<rect x="676" y="352" width="248" height="20" rx="5" fill="url(#chrome)"/>' +
+'<rect x="676" y="372" width="248" height="5" fill="url(#turq)" opacity=".85"/>' +
+'<rect x="700" y="380" width="200" height="240" fill="#0b2c34" stroke="url(#chrome)" stroke-width="6"/>' +
+'<rect x="712" y="392" width="176" height="216" fill="#123f49" opacity=".8"/>' +
+'<ellipse cx="800" cy="556" rx="130" ry="86" fill="url(#warm)" opacity=".8"/>' +
+'<g stroke="#8fd6d0" stroke-width="2" opacity=".55"><line x1="800" y1="392" x2="800" y2="608"/><line x1="712" y1="500" x2="888" y2="500"/></g>' +
+'<g fill="#c9d3d8" opacity=".9"><rect x="700" y="620" width="200" height="7"/><rect x="690" y="627" width="220" height="7"/><rect x="680" y="634" width="240" height="7"/></g>' +
+
+'<g fill="#2f6b3a">' +
+'<rect x="400" y="622" width="270" height="16" rx="8"/><rect x="930" y="622" width="270" height="16" rx="8"/>' +
+'</g>' +
+'<g fill="#3f8548" opacity=".85">' +
+'<rect x="410" y="616" width="40" height="10" rx="5"/><rect x="470" y="616" width="40" height="10" rx="5"/><rect x="530" y="616" width="40" height="10" rx="5"/><rect x="590" y="616" width="40" height="10" rx="5"/>' +
+'<rect x="940" y="616" width="40" height="10" rx="5"/><rect x="1000" y="616" width="40" height="10" rx="5"/><rect x="1060" y="616" width="40" height="10" rx="5"/><rect x="1120" y="616" width="40" height="10" rx="5"/>' +
+'</g>' +
+'<g fill="none" stroke="#e9edf0" stroke-width="2.5" opacity=".45">' +
+'<rect x="60" y="662" width="84" height="50"/><rect x="156" y="662" width="84" height="50"/><rect x="252" y="662" width="84" height="50"/>' +
+'</g>' +
+'<g><rect x="66" y="668" width="72" height="38" rx="9" fill="#8f3a33"/><rect x="70" y="676" width="64" height="11" rx="5" fill="#c9d3d8" opacity=".5"/></g>' +
+'<g><rect x="162" y="668" width="72" height="38" rx="9" fill="#274a63"/><rect x="166" y="676" width="64" height="11" rx="5" fill="#c9d3d8" opacity=".5"/></g>' +
+'<g><rect x="258" y="668" width="72" height="38" rx="9" fill="#b9bec2"/><rect x="262" y="676" width="64" height="11" rx="5" fill="#eef4f7" opacity=".7"/></g>' +
+'<g>' +
+'<circle cx="1268" cy="700" r="30" fill="#2f6b3a"/><circle cx="1258" cy="690" r="18" fill="#3f8548"/>' +
+'<circle cx="1360" cy="712" r="24" fill="#2f6b3a"/><circle cx="1352" cy="704" r="14" fill="#3f8548"/>' +
+'<circle cx="1440" cy="726" r="19" fill="#2f6b3a"/>' +
+'<circle cx="40" cy="730" r="20" fill="#2f6b3a"/>' +
+'</g>' +
+'<g><rect x="1240" y="648" width="8" height="40" fill="#4a5560"/><circle cx="1244" cy="644" r="6" fill="#ffd79a" opacity=".9"/><rect x="360" y="648" width="8" height="40" fill="#4a5560"/><circle cx="364" cy="644" r="6" fill="#ffd79a" opacity=".9"/></g>' +
+'<rect y="470" width="1600" height="430" fill="url(#scrim)"/>' +
+'<rect width="1600" height="900" fill="url(#vig)"/>' +
+'</svg>';
+
+      var gate = document.createElement('div');
+      gate.id = 'hekgate';
+      gate.style.cssText = 'position:fixed;inset:0;z-index:10000;background:#0a1016;display:flex;align-items:flex-end;justify-content:center;transition:opacity .65s ease;direction:rtl';
+      gate.innerHTML = svg;
+      var art = gate.querySelector('svg');
+      art.style.cssText = 'position:absolute;inset:0;width:100%;height:100%';
+
+      var box = document.createElement('div');
+      box.style.cssText = 'position:relative;z-index:2;text-align:center;margin:0 16px 28px;padding:18px 26px 22px;border-radius:22px;background:rgba(5,11,15,.74);border:1px solid rgba(127,240,227,.22);box-shadow:0 18px 50px rgba(0,0,0,.5);font-family:"SF Arabic","Segoe UI",Tahoma,sans-serif';
+      var name = document.createElement('div');
+      name.textContent = 'شركة حكاية لإنتاج المحتوى';
+      name.style.cssText = 'color:#f4fbff;font:700 clamp(15px,2.2vw,22px)/1.5 inherit;text-shadow:0 6px 22px rgba(0,0,0,.6);margin-bottom:4px';
+      var sub = document.createElement('div');
+      sub.textContent = 'محتوى مصري · كوميديا · كله AI';
+      sub.style.cssText = 'color:#cfe0e8;font:600 clamp(11px,1.5vw,14px)/1.5 inherit;margin-bottom:18px;text-shadow:0 4px 16px rgba(0,0,0,.8)';
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = 'ادخل إلى الشركة';
+      btn.style.cssText = 'border:0;cursor:pointer;border-radius:999px;padding:15px 40px;font:700 clamp(15px,2vw,19px)/1 inherit;color:#052226;background:linear-gradient(135deg,#7ff0e3,#2fb7b0 55%,#1d8f95);box-shadow:0 14px 40px rgba(47,183,176,.45),inset 0 1px 0 rgba(255,255,255,.6);transition:transform .18s ease,box-shadow .18s ease';
+      btn.addEventListener('mouseenter', function () { btn.style.transform = 'translateY(-2px) scale(1.02)'; });
+      btn.addEventListener('mouseleave', function () { btn.style.transform = ''; });
+      box.appendChild(name); box.appendChild(sub); box.appendChild(btn);
+      gate.appendChild(box);
+      document.body.appendChild(gate);
+
+      // منع أسهم الكيبورد من تحريك اللاعب وإحنا على البوابة
+      function blockKeys(e) {
+        if (!document.getElementById('hekgate')) return;
+        if (e.key && e.key.toLowerCase().indexOf('arrow') === 0) { e.stopPropagation(); e.preventDefault(); }
+      }
+      window.addEventListener('keydown', blockKeys, true);
+
+      function enter() {
+        gate.style.opacity = '0';
+        gate.style.pointerEvents = 'none';
+        setTimeout(function () {
+          if (gate.parentNode) gate.parentNode.removeChild(gate);
+          window.removeEventListener('keydown', blockKeys, true);
+        }, 700);
+      }
+      btn.addEventListener('click', function (e) { e.stopPropagation(); enter(); });
+      window.__gate = { enter: enter, el: gate };
+    }
+
     // ===== شريط الأوامر (بدل المايك المؤقت) =====
     function initCmdBar(H) {
       var host = document.querySelector('[data-act="new"]');
@@ -706,6 +829,7 @@
 
     initCamera(H);
     initAntiDrift(H);
+    initGate(H);
     initGender(H);
     initBoard(H);
     initCmdBar(H);
