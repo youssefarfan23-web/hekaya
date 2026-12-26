@@ -50,6 +50,9 @@ button, .bar, .bar button, [data-dir], #canvas, img {
 html,
 body {
     margin: 0;
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
     overflow-x: clip;
     background: var(--bg);
     color: var(--ink);
@@ -65,6 +68,7 @@ body {
     max-width: 1080px;
     margin: 0 auto;
     padding: 16px 14px 30px;
+    height: 100dvh;
     display: flex;
     flex-direction: column;
     gap: 10px;
@@ -178,9 +182,10 @@ body {
     position: relative;
     display: flex;
     flex-direction: column;
-    height: 74vh;
-    max-height: 840px;
-    min-height: 400px;
+    flex: 1 1 auto;
+    min-height: 0;
+    height: auto;
+    max-height: none;
     border: 1px solid var(--line);
     border-radius: 18px;
     overflow: hidden;
@@ -303,7 +308,7 @@ body {
 
 .zoomctl {
     position: absolute;
-    left: 10px;
+    right: 10px;
     bottom: 10px;
     z-index: 6;
     display: flex;
@@ -881,5 +886,85 @@ body {
 
     .bar button {
         height: 50px;
+    }
+}
+
+/* لوحة الأسهم: مثبتة في الركن السفلي الأيسر، شفافة، كبيرة، آمنة على الموبايل */
+.pad {
+    position: fixed;
+    left: max(14px, env(safe-area-inset-left));
+    bottom: calc(14px + env(safe-area-inset-bottom));
+    width: 172px;
+    height: 172px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    gap: 7px;
+    z-index: 60;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+}
+.pad button {
+    border: 1px solid rgba(247, 242, 233, 0.22);
+    background: rgba(18, 15, 12, 0.42);
+    color: rgba(255, 154, 77, 0.95);
+    border-radius: 16px;
+    font-size: 20px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(7px);
+    -webkit-backdrop-filter: blur(7px);
+    touch-action: none;
+    -webkit-tap-highlight-color: transparent;
+    cursor: pointer;
+    transition: background 120ms ease, transform 90ms ease;
+}
+.pad button:active {
+    background: rgba(255, 122, 26, 0.55);
+    color: #17120c;
+    transform: scale(0.97);
+}
+.pad [data-dir="up"] { grid-area: 1 / 2; }
+.pad [data-dir="left"] { grid-area: 2 / 1; }
+.pad [data-dir="right"] { grid-area: 2 / 3; }
+.pad [data-dir="down"] { grid-area: 3 / 2; }
+
+@media (min-width: 900px) and (pointer: fine) {
+    .pad { display: none; }
+}
+@media (max-width: 380px) {
+    .pad { width: 150px; height: 150px; gap: 6px; }
+    .pad button { border-radius: 14px; font-size: 18px; }
+}
+
+/* الشاشات الصغيرة: كل حاجة تبان في الشاشة من غير تمرير */
+@media (max-width: 899px) {
+    .wrap {
+        padding: 10px 10px calc(10px + env(safe-area-inset-bottom));
+        gap: 8px;
+    }
+    .foot {
+        display: none;
+    }
+    .top {
+        gap: 8px;
+    }
+    .top-actions {
+        flex-wrap: wrap;
+        gap: 6px;
+        overflow: visible;
+    }
+    .btn {
+        white-space: nowrap;
+        flex: none;
+        padding: 7px 10px;
+        font-size: 12px;
+        border-radius: 10px;
+    }
+    .hud {
+        padding: 7px 10px;
     }
 }
