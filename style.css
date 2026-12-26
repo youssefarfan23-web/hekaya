@@ -847,10 +847,14 @@ body {
         display: none;
     }
 
+    .wrap {
+        max-width: 1560px;
+    }
+
     .stage {
-        height: min(84vh, 900px);
+        height: min(86vh, 980px);
         width: 100%;
-        max-width: 560px;
+        max-width: none;
         margin: 0 auto;
     }
 }
