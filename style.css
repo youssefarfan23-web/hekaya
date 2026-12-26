@@ -932,9 +932,9 @@ body {
 .pad [data-dir="right"] { grid-area: 2 / 3; }
 .pad [data-dir="down"] { grid-area: 3 / 2; }
 
-@media (min-width: 900px) and (pointer: fine) {
-    .pad { display: none; }
-}
+/* اللوحة تظهر بس على الأجهزة اللمسية (موبايل/تابلت) */
+.pad { display: none; }
+html.has-pad .pad { display: grid; }
 @media (max-width: 380px) {
     .pad { width: 150px; height: 150px; gap: 6px; }
     .pad button { border-radius: 14px; font-size: 18px; }
