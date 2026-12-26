@@ -213,6 +213,68 @@
     window.__cam = { reset: reset, setBrowse: setBrowse, pan: pan, state: cam };
   }
 
+    // ===== شريط الأوامر (بدل المايك المؤقت) =====
+    function initCmdBar(H) {
+      var host = document.querySelector('[data-act="new"]');
+      var bar = host && host.parentNode;
+      if (!bar) return;
+
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = 'أمر';
+      btn.setAttribute('data-cmdbar', '1');
+      btn.style.cssText = 'background:rgba(255,154,77,.16);border:1px solid rgba(255,154,77,.5);color:#ffd9b0;border-radius:999px;padding:7px 12px;font:600 12px/1 inherit;cursor:pointer';
+      bar.insertBefore(btn, bar.firstChild);
+
+      var panel = document.createElement('div');
+      panel.id = 'cmdpanel';
+      panel.style.cssText = 'position:fixed;top:96px;right:18px;z-index:9999;display:none;width:300px;max-width:88vw;background:rgba(16,13,10,.97);border:1px solid rgba(255,154,77,.35);border-radius:14px;padding:10px;direction:rtl;box-shadow:0 12px 30px rgba(0,0,0,.5);font:13px/1.5 "SF Arabic","Segoe UI",Tahoma,sans-serif';
+      var inp = document.createElement('input');
+      inp.id = 'cmd-input';
+      inp.type = 'text';
+      inp.placeholder = 'اكتب أمر… مثال: نادي كوبي رايتر';
+      inp.style.cssText = 'width:100%;box-sizing:border-box;background:#0e0c09;border:1px solid rgba(255,154,77,.3);color:#f0e6d6;border-radius:10px;padding:9px 10px;font:inherit';
+      var go = document.createElement('button');
+      go.type = 'button';
+      go.textContent = 'نفّذ';
+      go.style.cssText = 'margin-top:8px;width:100%;background:#ff9a4d;color:#1a1208;border:0;border-radius:10px;padding:9px;font:700 13px/1 inherit;cursor:pointer';
+      var chips = document.createElement('div');
+      chips.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;margin-top:9px';
+      ['كل الشركة عندي في المكتب', 'ارجعوا لمكاتبكم', 'خدوا بريك', 'استعدوا للاجتماع', 'نادي موظف'].forEach(function (t) {
+        var c = document.createElement('button');
+        c.type = 'button'; c.textContent = t;
+        c.style.cssText = 'background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:#e9dfd0;border-radius:999px;padding:6px 10px;font:600 11px/1 inherit;cursor:pointer';
+        c.addEventListener('click', function () { doRun(t); });
+        chips.appendChild(c);
+      });
+      panel.appendChild(inp); panel.appendChild(go); panel.appendChild(chips);
+      document.body.appendChild(panel);
+
+      function doRun(text) {
+        var t = (text || inp.value || '').trim();
+        if (!t) return;
+        inp.value = '';
+        if (!run(t)) toast('مفهمتش الأمر — جرّب: «نادي كوبي رايتر» / «كل الشركة تتجمع عندي» / «ارجعوا لمكاتبكم» / «خدوا بريك» / «استعدوا للاجتماع»');
+      }
+      btn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var open = panel.style.display !== 'none';
+        panel.style.display = open ? 'none' : 'block';
+        if (!open) setTimeout(function () { inp.focus(); }, 30);
+      });
+      go.addEventListener('click', function (e) { e.stopPropagation(); doRun(); });
+      inp.addEventListener('keydown', function (e) {
+        e.stopPropagation();
+        if (e.key === 'Enter') { e.preventDefault(); doRun(); }
+      });
+      document.addEventListener('click', function (e) {
+        if (panel.style.display === 'none') return;
+        if (panel.contains(e.target) || btn.contains(e.target)) return;
+        panel.style.display = 'none';
+      }, true);
+      window.__cmdbar = { open: function () { panel.style.display = 'block'; inp.focus(); }, run: doRun, input: inp };
+    }
+
     // ===== منع انزلاق اللاعب =====
     // 1) مفاتيح بتعلق لو التاب اتقفل أو الإصبع اتشال بره الزرار
     // 2) ضغطة على مكان مستحيل بتسيب اللاعب بيمشي في الحيطة على الفاضي
@@ -283,6 +345,7 @@
 
     initCamera(H);
     initAntiDrift(H);
+    initCmdBar(H);
     window.__extra = { gatherInOffice: gatherInOffice, backToDesks: backToDesks, run: run };
   });
 })();
