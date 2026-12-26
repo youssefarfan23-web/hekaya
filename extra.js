@@ -213,6 +213,42 @@
     window.__cam = { reset: reset, setBrowse: setBrowse, pan: pan, state: cam };
   }
 
+    // ===== حفظ الحالة بعد الريفريش =====
+    function initSave(H) {
+      var W = H.world, KEY = 'hekaya.save.v1';
+      function snap() {
+        var d = { p: { x: Math.round(W.player.x), y: Math.round(W.player.y), room: W.player.room }, n: [] };
+        W.npcs.forEach(function (n) { d.n.push({ id: n.id, x: Math.round(n.x), y: Math.round(n.y), room: n.room, face: n.face || 1 }); });
+        try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {}
+      }
+      function load() {
+        var raw = null;
+        try { raw = localStorage.getItem(KEY); } catch (e) {}
+        if (!raw) return false;
+        var d; try { d = JSON.parse(raw); } catch (e) { return false; }
+        if (!d || !d.p || typeof d.p.x !== 'number') return false;
+        W.player.x = d.p.x; W.player.y = d.p.y;
+        if (d.p.room) W.player.room = d.p.room;
+        (d.n || []).forEach(function (sv) {
+          for (var i = 0; i < W.npcs.length; i++) {
+            if (W.npcs[i].id === sv.id) {
+              var n = W.npcs[i];
+              n.x = sv.x; n.y = sv.y; if (sv.room) n.room = sv.room;
+              n.face = sv.face || 1;
+              break;
+            }
+          }
+        });
+        return true;
+      }
+      var restored = load();
+      if (restored) toast('رجّعت آخر مكان لكل الناس');
+      setInterval(snap, 2000);
+      window.addEventListener('pagehide', snap);
+      document.addEventListener('visibilitychange', function () { if (document.hidden) snap(); });
+      window.__save = { snap: snap, load: load };
+    }
+
     // ===== شريط الأوامر (بدل المايك المؤقت) =====
     function initCmdBar(H) {
       var host = document.querySelector('[data-act="new"]');
@@ -346,6 +382,7 @@
     initCamera(H);
     initAntiDrift(H);
     initCmdBar(H);
+    initSave(H);
     window.__extra = { gatherInOffice: gatherInOffice, backToDesks: backToDesks, run: run };
   });
 })();
