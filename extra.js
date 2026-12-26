@@ -213,6 +213,129 @@
     window.__cam = { reset: reset, setBrowse: setBrowse, pan: pan, state: cam };
   }
 
+    // ===== لوحة الإنتاج: ٣ قوائم =====
+    function initBoard(H) {
+      var KEY = 'hekaya.board.v1';
+      var ST = ['مسودة', 'مراجعة', 'معتمد', 'منشور'];
+      var COL = { 'مسودة': '#9aa3ad', 'مراجعة': '#e8b04b', 'معتمد': '#6fd8ae', 'منشور': '#ff9a4d' };
+      var def = {
+        videos: [
+          { t: 'حلقة ١ — تعريف الشركة', s: 1 },
+          { t: 'ريلز: يوم في المكتب', s: 0 }
+        ],
+        graphics: [
+          { t: 'بوست افتتاح الحساب', s: 1 },
+          { t: 'ثامبنيل حلقة ١', s: 0 }
+        ],
+        rules: [
+          { t: 'هوك في أول ثانية', s: 2 },
+          { t: 'مونتاج سريع، قطع كل ٢-٣ ثواني', s: 2 },
+          { t: 'ممنوع موسيقى — صوت بس', s: 2 },
+          { t: 'كل حاجة AI (صور وفيديو)', s: 2 },
+          { t: 'جرافيك بنفس هوية الشركة', s: 2 },
+          { t: 'كوميديا مصرية بلهجة عامية', s: 2 }
+        ]
+      };
+      var data;
+      try { data = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { data = null; }
+      if (!data || !data.videos) data = JSON.parse(JSON.stringify(def));
+
+      function save() { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} }
+
+      var host = document.querySelector('[data-act="new"]');
+      var bar = host && host.parentNode;
+      if (!bar) return;
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = 'الإنتاج';
+      btn.setAttribute('data-prodbar', '1');
+      btn.style.cssText = 'background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.18);color:#e9dfd0;border-radius:999px;padding:7px 12px;font:600 12px/1 inherit;cursor:pointer';
+      bar.insertBefore(btn, bar.firstChild);
+
+      var panel = document.createElement('div');
+      panel.id = 'prodpanel';
+      panel.style.cssText = 'position:fixed;top:96px;right:18px;bottom:86px;width:360px;max-width:92vw;z-index:9998;display:none;overflow-y:auto;background:rgba(14,12,9,.98);border:1px solid rgba(255,154,77,.3);border-radius:16px;padding:12px;direction:rtl;box-shadow:0 16px 40px rgba(0,0,0,.55);font:13px/1.5 "SF Arabic","Segoe UI",Tahoma,sans-serif;color:#f0e6d6';
+      document.body.appendChild(panel);
+
+      var SECT = [['videos', 'الفيديوهات'], ['graphics', 'الجرافيكس'], ['rules', 'قواعد المونتاج والجرافيك']];
+
+      function row(item, list) {
+        var r = document.createElement('div');
+        r.style.cssText = 'display:flex;align-items:center;gap:8px;padding:7px 8px;border:1px solid rgba(255,255,255,.1);border-radius:10px;margin-bottom:6px;background:rgba(255,255,255,.03)';
+        var t = document.createElement('div');
+        t.textContent = item.t;
+        t.style.cssText = 'flex:1;font-size:12.5px';
+        var st = document.createElement('button');
+        st.type = 'button';
+        st.textContent = ST[item.s] || ST[0];
+        st.style.cssText = 'border:0;border-radius:999px;padding:4px 9px;font:700 11px/1 inherit;cursor:pointer;color:#1a1208;background:' + (COL[ST[item.s] || ST[0]]);
+        st.addEventListener('click', function (e) {
+          e.stopPropagation();
+          item.s = ((item.s || 0) + 1) % ST.length;
+          save(); render();
+        });
+        var del = document.createElement('button');
+        del.type = 'button';
+        del.textContent = '×';
+        del.style.cssText = 'background:transparent;border:0;color:#8d8377;font:700 15px/1 inherit;cursor:pointer;padding:0 2px';
+        del.addEventListener('click', function (e) {
+          e.stopPropagation();
+          var i = list.indexOf(item); if (i >= 0) list.splice(i, 1);
+          save(); render();
+        });
+        r.appendChild(t); r.appendChild(st); r.appendChild(del);
+        return r;
+      }
+
+      function section(key, title) {
+        var box = document.createElement('div');
+        box.style.cssText = 'margin-bottom:14px';
+        var h = document.createElement('div');
+        h.textContent = title;
+        h.style.cssText = 'font:700 13px/1.4 inherit;color:#ffd9b0;margin:0 0 7px';
+        box.appendChild(h);
+        (data[key] || []).forEach(function (it) { box.appendChild(row(it, data[key])); });
+        var add = document.createElement('div');
+        add.style.cssText = 'display:flex;gap:6px;margin-top:4px';
+        var inp = document.createElement('input');
+        inp.type = 'text';
+        inp.placeholder = 'إضافة عنصر…';
+        inp.style.cssText = 'flex:1;background:#0e0c09;border:1px solid rgba(255,255,255,.16);color:#f0e6d6;border-radius:9px;padding:6px 8px;font:12px/1.4 inherit';
+        var b = document.createElement('button');
+        b.type = 'button'; b.textContent = '+';
+        b.style.cssText = 'background:#ff9a4d;color:#1a1208;border:0;border-radius:9px;padding:6px 12px;font:700 14px/1 inherit;cursor:pointer';
+        function addIt() {
+          var v = (inp.value || '').trim();
+          if (!v) return;
+          data[key].push({ t: v, s: 0 });
+          inp.value = ''; save(); render();
+        }
+        b.addEventListener('click', function (e) { e.stopPropagation(); addIt(); });
+        inp.addEventListener('keydown', function (e) { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); addIt(); } });
+        add.appendChild(inp); add.appendChild(b);
+        box.appendChild(add);
+        return box;
+      }
+
+      function render() {
+        panel.innerHTML = '';
+        var head = document.createElement('div');
+        head.textContent = 'لوحة الإنتاج';
+        head.style.cssText = 'font:700 15px/1.4 inherit;color:#ff9a4d;margin:0 0 10px';
+        panel.appendChild(head);
+        SECT.forEach(function (s) { panel.appendChild(section(s[0], s[1])); });
+      }
+      render();
+
+      btn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var open = panel.style.display !== 'none';
+        panel.style.display = open ? 'none' : 'block';
+        btn.style.background = open ? 'rgba(255,255,255,.06)' : 'rgba(255,154,77,.22)';
+      });
+      window.__prod = { data: data, open: function () { panel.style.display = 'block'; }, el: panel };
+    }
+
     // ===== المذكر/المؤنث في أسامي الوظايف =====
     function initGender(H) {
       var W = H.world;
@@ -419,6 +542,7 @@
     initCamera(H);
     initAntiDrift(H);
     initGender(H);
+    initBoard(H);
     initCmdBar(H);
     initSave(H);
     window.__extra = { gatherInOffice: gatherInOffice, backToDesks: backToDesks, run: run };
