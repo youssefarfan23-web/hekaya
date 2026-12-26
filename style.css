@@ -977,3 +977,33 @@ html.has-pad .pad { display: grid; }
         padding: 7px 10px;
     }
 }
+
+/* موبايل بالعرض (شاشة قصيرة): نلغي الهيدر الزيادة عشان الخريطة تفضل كاملة */
+@media (max-height: 540px) and (min-width: 620px) {
+    .wrap {
+        padding: 8px 10px;
+        gap: 6px;
+    }
+
+    .hud {
+        display: none;
+    }
+
+    .foot,
+    .hint {
+        display: none;
+    }
+
+    .stage {
+        flex: 1 1 0;
+        height: auto;
+        min-height: 0;
+        max-height: none;
+        max-width: 100%;
+    }
+
+    .pad {
+        width: 138px;
+        height: 138px;
+    }
+}
