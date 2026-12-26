@@ -66,13 +66,54 @@
 
 
   // ===== كاميرا/تصفح مستقل عن اللاعب =====
+  // بنحرك كاميرا الرسم نفسها (ctx) مش الـcanvas، فمفيش فراغات سودة حوالين الخريطة
+  var cam = { x: 0, y: 0, f: 0, ww: 0, wh: 0 };
+  (function patchCtx() {
+    var proto = window.CanvasRenderingContext2D && window.CanvasRenderingContext2D.prototype;
+    if (!proto) return;
+    var ocr = proto.clearRect, osv = proto.save, otr = proto.translate, osc = proto.scale;
+    var pending = 0, armed = 0;
+    proto.clearRect = function (x, y) {
+      if (x === 0 && y === 0) pending = 1;
+      return ocr.apply(this, arguments);
+    };
+    proto.save = function () {
+      armed = (pending === 1) ? 1 : 0; pending = 0;
+      return osv.apply(this, arguments);
+    };
+    proto.translate = function (x, y) {
+      if (armed === 1) {
+        armed = 2;
+        var W = this.canvas.clientWidth || 1, H = this.canvas.clientHeight || 1;
+        var tx = x + cam.x, ty = y + cam.y;
+        var s = cam.f;
+        if (s > 0 && cam.ww > 0 && cam.wh > 0) {
+          var wpx = cam.ww * s, hpx = cam.wh * s;
+          if (wpx >= W) tx = Math.max(W - wpx, Math.min(0, tx)); else tx = x;
+          if (hpx >= H) ty = Math.max(H - hpx, Math.min(0, ty)); else ty = y;
+        }
+        cam.x = tx - x; cam.y = ty - y;
+        return otr.call(this, tx, ty);
+      }
+      return otr.apply(this, arguments);
+    };
+    proto.scale = function (x) {
+      if (armed === 2) { armed = 0; cam.f = x; }
+      return osc.apply(this, arguments);
+    };
+  })();
+
   function initCamera(H) {
-    var canvas = document.getElementById('canvas');
-    var view = document.getElementById('view');
-    if (!canvas || !view) return;
-    var pan = { x: 0, y: 0 };
-    var browse = false;
-    var dragging = false, last = null, moved = 0;
+    var view = document.getElementById('view') || document.getElementById('canvas');
+    if (!view) return;
+    var browse = false, dragging = false, last = null, moved = 0;
+
+    var ww = 0, wh = 0;
+    Object.keys(H.RECTS || {}).forEach(function (k) {
+      var r = H.RECTS[k]; if (!r) return;
+      ww = Math.max(ww, r.x + r.w); wh = Math.max(wh, r.y + r.h);
+    });
+    cam.ww = ww; cam.wh = wh;
 
     var box = document.createElement('div');
     box.id = 'cambox';
@@ -87,68 +128,54 @@
     box.appendChild(bBrowse); box.appendChild(bHome);
     document.body.appendChild(box);
 
-    function apply() {
-      canvas.style.transform = (pan.x || pan.y) ? 'translate3d(' + pan.x + 'px,' + pan.y + 'px,0)' : '';
-      canvas.style.transition = 'transform .18s ease';
-    }
-    function reset() {
-      pan.x = 0; pan.y = 0; apply();
-      if (browse) { browse = false; bBrowse.style.background = 'rgba(16,13,10,.92)'; bBrowse.textContent = 'تصفح الخريطة'; }
-    }
+    function pan(dx, dy) { cam.x += dx; cam.y += dy; }
+    function reset() { cam.x = 0; cam.y = 0; }
     function setBrowse(on) {
       browse = on;
       bBrowse.style.background = on ? 'rgba(255,154,77,.92)' : 'rgba(16,13,10,.92)';
       bBrowse.style.color = on ? '#1a1208' : '#f0e6d6';
       bBrowse.textContent = on ? 'قفل التصفح' : 'تصفح الخريطة';
-      canvas.style.cursor = on ? 'grab' : '';
+      view.style.cursor = on ? 'grab' : '';
     }
     bBrowse.addEventListener('click', function (e) { e.stopPropagation(); setBrowse(!browse); });
     bHome.addEventListener('click', function (e) { e.stopPropagation(); reset(); });
 
-    // عجلة الماوس/التراك باد
     view.addEventListener('wheel', function (e) {
-      if (e.ctrlKey) return; // الزوم بتاع الموقع
+      if (e.ctrlKey) return;
       e.preventDefault();
-      pan.x -= e.deltaX; pan.y -= e.deltaY;
-      pan.x = Math.max(-900, Math.min(900, pan.x));
-      pan.y = Math.max(-900, Math.min(900, pan.y));
-      apply();
+      pan(-e.deltaX, -e.deltaY);
     }, { passive: false });
 
-    // سحب بالإصبع/الماوس في وضع التصفح
     function down(e) {
       if (!browse) return;
       dragging = true; moved = 0; last = { x: e.clientX, y: e.clientY };
-      canvas.style.cursor = 'grabbing';
+      view.style.cursor = 'grabbing';
     }
     function move(e) {
       if (!dragging || !last) return;
       var dx = e.clientX - last.x, dy = e.clientY - last.y;
       last = { x: e.clientX, y: e.clientY };
       moved += Math.abs(dx) + Math.abs(dy);
-      pan.x = Math.max(-900, Math.min(900, pan.x + dx));
-      pan.y = Math.max(-900, Math.min(900, pan.y + dy));
-      apply();
+      pan(dx, dy);
       e.preventDefault();
     }
     function up() {
       if (!dragging) return;
       dragging = false; last = null;
-      canvas.style.cursor = browse ? 'grab' : '';
+      view.style.cursor = browse ? 'grab' : '';
     }
     view.addEventListener('pointerdown', down, true);
     window.addEventListener('pointermove', move, { passive: false });
     window.addEventListener('pointerup', up, true);
 
-    // في وضع التصفح، ممنوع الضغط يحرّك اللاعب
     document.addEventListener('click', function (e) {
       if (!browse) return;
       if (box.contains(e.target)) return;
-      if (moved > 8) { e.stopPropagation(); e.preventDefault(); moved = 0; return; }
       e.stopPropagation(); e.preventDefault();
+      if (moved > 8) moved = 0;
     }, true);
 
-    window.__cam = { reset: reset, setBrowse: setBrowse, pan: pan };
+    window.__cam = { reset: reset, setBrowse: setBrowse, pan: pan, state: cam };
   }
 
     initCamera(H);
