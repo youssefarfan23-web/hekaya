@@ -103,15 +103,116 @@
 
   // ===== كاميرا/تصفح مستقل عن اللاعب =====
   // بنحرك كاميرا الرسم نفسها (ctx) مش الـcanvas، فمفيش فراغات سودة حوالين الخريطة
+  // ===== المشهد الخارجي: جناين وشوارع وباركينج حوالين المبنى =====
+  var bgCache = null, bgKey = '';
+  function exteriorImage(W, H) {
+    var key = Math.round(W) + 'x' + Math.round(H);
+    if (bgCache && bgKey === key) return bgCache;
+    var c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(W));
+    c.height = Math.max(1, Math.round(H));
+    var g = c.getContext('2d');
+    var seed = 20261226;
+    function rnd() { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; }
+
+    // نجيلة
+    var grd = g.createLinearGradient(0, 0, 0, H);
+    grd.addColorStop(0, '#1d2e21');
+    grd.addColorStop(1, '#152219');
+    g.fillStyle = grd; g.fillRect(0, 0, W, H);
+    var blades = Math.round((W * H) / 7000);
+    for (var i = 0; i < blades; i++) {
+      var bx = rnd() * W, by = rnd() * H, br = 0.8 + rnd() * 2.4;
+      g.fillStyle = rnd() > 0.5 ? 'rgba(74,116,70,.34)' : 'rgba(38,66,44,.45)';
+      g.beginPath(); g.arc(bx, by, br, 0, 6.283); g.fill();
+    }
+
+    var roadW = Math.max(54, Math.min(120, W * 0.085));
+    var walkW = Math.max(12, roadW * 0.22);
+
+    // رصيف + أسفلت: طريق رأسي يمين وشمال، وطريق أفقي تحت
+    function roadV(x0) {
+      g.fillStyle = '#3a4046'; g.fillRect(x0 - walkW, 0, roadW + walkW * 2, H);
+      g.fillStyle = '#22262c'; g.fillRect(x0, 0, roadW, H);
+      g.strokeStyle = 'rgba(230,220,200,.30)'; g.lineWidth = 1.4; g.setLineDash([16, 14]);
+      g.beginPath(); g.moveTo(x0 + roadW / 2, 0); g.lineTo(x0 + roadW / 2, H); g.stroke();
+      g.setLineDash([]);
+    }
+    function roadH(y0) {
+      g.fillStyle = '#3a4046'; g.fillRect(0, y0 - walkW, W, roadW + walkW * 2);
+      g.fillStyle = '#22262c'; g.fillRect(0, y0, W, roadW);
+      g.strokeStyle = 'rgba(230,220,200,.30)'; g.lineWidth = 1.4; g.setLineDash([16, 14]);
+      g.beginPath(); g.moveTo(0, y0 + roadW / 2); g.lineTo(W, y0 + roadW / 2); g.stroke();
+      g.setLineDash([]);
+    }
+    roadV(roadW * 0.55);
+    roadV(W - roadW * 1.55);
+    roadH(H - roadW * 1.6);
+
+    // باركينج على اليمين
+    var px = W - roadW * 1.5, py = H * 0.16, bw = roadW * 0.8, bh = 30;
+    g.strokeStyle = 'rgba(235,235,235,.42)'; g.lineWidth = 1;
+    for (var b = 0; b < 5; b++) {
+      var yy = py + b * (bh + 4);
+      g.strokeRect(px, yy, bw, bh);
+      if (b === 1 || b === 3) {
+        g.fillStyle = b === 1 ? '#8a3b34' : '#2f4d6b';
+        g.fillRect(px + 3, yy + 4, bw - 6, bh - 8);
+        g.fillStyle = 'rgba(255,255,255,.18)';
+        g.fillRect(px + 3, yy + bh / 2 - 4, bw - 6, 8);
+      }
+    }
+
+    // شجر على النجيلة
+    function tree(tx, ty, r) {
+      g.fillStyle = 'rgba(0,0,0,.35)';
+      g.beginPath(); g.ellipse(tx + 2, ty + 3, r, r * .8, 0, 0, 6.283); g.fill();
+      g.fillStyle = '#2d5834';
+      g.beginPath(); g.arc(tx, ty, r, 0, 6.283); g.fill();
+      g.fillStyle = '#3d7c45';
+      g.beginPath(); g.arc(tx - r * .28, ty - r * .3, r * .62, 0, 6.283); g.fill();
+      g.fillStyle = '#4a9150';
+      g.beginPath(); g.arc(tx - r * .4, ty - r * .45, r * .32, 0, 6.283); g.fill();
+    }
+    var spots = [
+      [roadW * 1.9, H * 0.12], [roadW * 2.4, H * 0.32], [roadW * 1.8, H * 0.55],
+      [roadW * 2.5, H * 0.78], [W - roadW * 2.6, H * 0.10], [W - roadW * 2.2, H * 0.42],
+      [W - roadW * 3.1, H * 0.68], [W * 0.18, H - roadW * 2.6], [W * 0.82, H - roadW * 2.4],
+      [W * 0.5, H - roadW * 0.9]
+    ];
+    spots.forEach(function (p, i) { tree(p[0], p[1], 9 + (i % 3) * 3); });
+
+    // عمود نور
+    g.fillStyle = 'rgba(255,214,150,.55)';
+    [[W * 0.12, H * 0.2], [W * 0.88, H * 0.62]].forEach(function (p) {
+      g.beginPath(); g.arc(p[0], p[1], 2.2, 0, 6.283); g.fill();
+    });
+
+    bgCache = c; bgKey = key;
+    return c;
+  }
+
   var cam = { x: 0, y: 0, f: 0, ww: 0, wh: 0 };
   (function patchCtx() {
     var proto = window.CanvasRenderingContext2D && window.CanvasRenderingContext2D.prototype;
     if (!proto) return;
     var ocr = proto.clearRect, osv = proto.save, otr = proto.translate, osc = proto.scale;
     var pending = 0, armed = 0;
+    var ofr = proto.fillRect, bgPending = 0;
     proto.clearRect = function (x, y) {
-      if (x === 0 && y === 0) pending = 1;
+      if (x === 0 && y === 0) { pending = 1; bgPending = 1; }
       return ocr.apply(this, arguments);
+    };
+    proto.fillRect = function (x, y, w, h) {
+      if (bgPending && x === 0 && y === 0) {
+        bgPending = 0;
+        var cv = this.canvas;
+        var W = cv.clientWidth || w, H = cv.clientHeight || h;
+        if (W > 2 && H > 2) {
+          try { this.drawImage(exteriorImage(W, H), 0, 0, W, H); return; } catch (err) {}
+        }
+      }
+      return ofr.apply(this, arguments);
     };
     proto.save = function () {
       armed = (pending === 1) ? 1 : 0; pending = 0;
