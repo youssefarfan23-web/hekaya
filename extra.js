@@ -1,0 +1,69 @@
+(function () {
+  function ready(cb) { if (window.__hekaya) return cb(window.__hekaya); setTimeout(function(){ready(cb);}, 200); }
+  function say(W, text) { W.announcement = { text: text, until: W.time + 9 }; }
+  function toast(msg) {
+    var t = document.getElementById('toast');
+    if (!t) return;
+    t.textContent = msg; t.hidden = false;
+    clearTimeout(t.__h); t.__h = setTimeout(function(){ t.hidden = true; }, 4500);
+  }
+  function norm(s) { return (s || '').replace(/[أإآ]/g, 'ا').replace(/\s+/g, ' ').trim(); }
+
+  ready(function (H) {
+    var W = H.world;
+
+    function gatherInOffice() {
+      var slots = [];
+      for (var ry = 0; ry < 4; ry++) for (var cx = 0; cx < 12; cx++) slots.push({ x: 45 + cx * 55, y: 182 + ry * 27 });
+      var k = 0;
+      W.npcs.forEach(function (n) {
+        if (n.id === 'hamada' || n.id.indexOf('assist') === 0) return;
+        var s = slots[k % slots.length];
+        var sameRoom = n.room === 'office';
+        n.room = 'office';
+        if (!sameRoom) { n.x = 335; n.y = 344; }
+        n.path = [{ x: s.x, y: s.y }];
+        n.wp = 0; n.wait = 0.08 * (k % 10); n.moving = true; n.seated = false;
+        k++;
+      });
+      say(W, 'كلكم في مكتبي حالًا');
+      toast('نفّذت: كل الشركة جاية على مكتبك');
+    }
+
+    function backToDesks() {
+      W.npcs.forEach(function (n) {
+        if (n.id === 'hamada' || n.id.indexOf('assist') === 0) return;
+        if (!n.home) return;
+        n.room = n.home.room; n.x = n.home.x; n.y = n.home.y;
+        n.path = (n.home.path || [{ x: n.home.x, y: n.home.y }]).map(function (p) { return { x: p.x, y: p.y }; });
+        n.wp = 0; n.wait = 0; n.moving = true; n.seated = false;
+      });
+      say(W, 'كلكم ترجعوا لمكاتبكم');
+      toast('نفّذت: رجعوا لمكاتبهم');
+    }
+
+    function run(text) {
+      var v = norm(text);
+      if (/(اتجمع|تتجمع|تجمعوا|كلكم|كل الشركة)/.test(v) && /مكتب/.test(v)) return gatherInOffice(), true;
+      if (/(ارجع|مكاتبكم|شغلكم|مكانكم)/.test(v)) return backToDesks(), true;
+      if (/(بريك|راحة)/.test(v)) { if (window.__runOrder) window.__runOrder(W, 'بريك للكل', 'cafe'); say(W, 'بريك للكل'); toast('نفّذت: بريك'); return true; }
+      if (/(اجتماع|استعدوا)/.test(v)) { if (window.__runOrder) window.__runOrder(W, 'اجتماع للكل', 'meeting'); say(W, 'كلكم في قاعة الاجتماعات'); toast('نفّذت: اجتماع'); return true; }
+      return false;
+    }
+
+    document.addEventListener('click', function (ev) {
+      var btn = ev.target && ev.target.closest ? ev.target.closest('[data-act="announce"]') : null;
+      if (!btn) return;
+      var input = document.getElementById('mic-input');
+      var text = input ? input.value.trim() : '';
+      if (!text) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      if (!run(text)) {
+        toast('مفهمتش الأمر — جرّب: «كل الشركة تتجمع عندي في المكتب» / «ارجعوا لمكاتبكم» / «خدوا بريك» / «استعدوا للاجتماع»');
+      }
+    }, true);
+
+    window.__extra = { gatherInOffice: gatherInOffice, backToDesks: backToDesks, run: run };
+  });
+})();
