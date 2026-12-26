@@ -83,6 +83,7 @@
       if (/^(نادي|ناد)\s*$/.test(v) && callEmployee('')) return true;
       if (/(بريك|راحة)/.test(v)) { if (window.__runOrder) window.__runOrder(W, 'بريك للكل', 'cafe'); say(W, 'بريك للكل'); toast('نفّذت: بريك'); return true; }
       if (/(اجتماع|استعدوا)/.test(v)) { if (window.__runOrder) window.__runOrder(W, 'اجتماع للكل', 'meeting'); say(W, 'كلكم في قاعة الاجتماعات'); toast('نفّذت: اجتماع'); return true; }
+      if (W.player.room === 'meeting') { meetingTalk(text); return true; }
       return false;
     }
 
@@ -334,6 +335,42 @@
         btn.style.background = open ? 'rgba(255,255,255,.06)' : 'rgba(255,154,77,.22)';
       });
       window.__prod = { data: data, open: function () { panel.style.display = 'block'; }, el: panel };
+    }
+
+    // ===== الاجتماع والردود الذكية =====
+    function meetingTalk(text) {
+      var W = H.world;
+      var p = W.player;
+      var crew = W.npcs.filter(function (n) {
+        return n.room === 'meeting' && n.id !== 'hamada' && n.id.indexOf('assist') !== 0;
+      });
+      if (!crew.length) {
+        toast('مفيش حد في قاعة الاجتماعات — قول «استعدوا للاجتماع» الأول');
+        toast('قاعة الاجتماعات فاضية');
+        return;
+      }
+      toast('أنت: ' + text);
+      var t = norm(text);
+      var RULES = [
+        { k: /(مونتاج|مونتير|مونتيرة|حلقة|فيديو)/, r: ['تمام، هنظبط المونتاج النهاردة', 'الحلقة محتاجة يومين تصوير وبعدها مراجعة', 'أنا هقطع النسخة الأولى وأجيبها لبكرة'] },
+        { k: /(جرافيك|تصميم|بوست|ثامبنيل|هوية)/, r: ['هعمل ٣ تصاميم وأجيبهم للمراجعة', 'الثامبنيل محتاج عنوان أقوى', 'الهوية جاهزة، محتاج بس صورة الحلقة'] },
+        { k: /(فلوس|ميزانية|تكلفة|مصاريف)/, r: ['الميزانية تكفي لو صوّرنا يوم واحد', 'محتاجين موافقة على المصاريف الأول', 'أرخص حل إننا نعملها استوديو بس'] },
+        { k: /(نشر|يوتيوب|تيك توك|شورتس|ريلز)/, r: ['هننشر الساعة ٨ بالليل', 'الشورتس محتاجة كابشن جاهز', 'الجدول فيه ٣ فيديوهات الأسبوع ده'] },
+        { k: /(مراجعة|جودة|غلط|تعديل)/, r: ['هراجع قبل النشر ومش هنسلّم حاجة ناقصة', 'عايز نسخة تانية للمراجعة', 'الملاحظات هتتنفذ قبل بكرة'] },
+        { k: /(وقت|ميعاد|بكرة|النهاردة|متى|امتى)/, r: ['الجدول مضغوط، محتاجين يوم زيادة', 'بكرة الصبح جاهزين', 'لو نبدأ النهاردة نخلص قبل آخر الأسبوع'] }
+      ];
+      var bank = null;
+      for (var i = 0; i < RULES.length; i++) { if (RULES[i].k.test(t)) { bank = RULES[i].r; break; } }
+      if (!bank) bank = ['تمام يا باشا، هبدأ فيها', 'أنا مع الفكرة', 'هجهزها وأرجعلك', 'محتاج تفاصيل أكتر وأنا أنفذ'];
+      var order = crew.slice().sort(function () { return Math.random() - 0.5; }).slice(0, Math.min(3, crew.length));
+      order.forEach(function (n, idx) {
+        setTimeout(function () {
+          var line = bank[Math.floor(Math.random() * bank.length)];
+          toast(n.name + ': ' + line);
+          n.face = p.x > n.x ? 1 : -1;
+        }, 1500 + idx * 1900);
+      });
+      toast('كلّمت الفريق — ' + order.length + ' بيردوا عليك');
     }
 
     // ===== المذكر/المؤنث في أسامي الوظايف =====
