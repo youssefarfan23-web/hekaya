@@ -1011,3 +1011,8 @@ html.has-pad .pad { display: grid; }
         height: 138px;
     }
 }
+
+.brand .mark-img { width: 38px; height: 38px; border-radius: 12px; display: block; }
+#splash { position: fixed; inset: 0; z-index: 99; background: #0e0c09; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; transition: opacity .35s ease; }
+#splash strong { font-size: 26px; color: #f6efe6; letter-spacing: 0; }
+#splash.gone { opacity: 0; pointer-events: none; }
