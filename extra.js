@@ -443,7 +443,34 @@
         c.addEventListener('click', function () { doRun(t); });
         chips.appendChild(c);
       });
-      panel.appendChild(inp); panel.appendChild(go); panel.appendChild(chips);
+      var mic = document.createElement('button');
+      mic.type = 'button';
+      mic.textContent = 'اتكلم بالأمر';
+      mic.style.cssText = 'margin-top:8px;width:100%;background:rgba(255,255,255,.08);color:#f0e6d6;border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:9px;font:700 13px/1 inherit;cursor:pointer';
+      var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      var rec = null, listening = false;
+      mic.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (!SR) { toast('المايك مش مدعوم في المتصفح ده — اكتب الأمر في الخانة'); return; }
+        if (listening && rec) { try { rec.stop(); } catch (err) {} return; }
+        try { rec = new SR(); } catch (err) { toast('مش قادر أشغّل المايك هنا'); return; }
+        rec.lang = 'ar-EG'; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
+        rec.onstart = function () { listening = true; mic.textContent = 'بسمعك… (دوس توقف)'; mic.style.borderColor = '#ff9a4d'; };
+        rec.onresult = function (ev) {
+          var t = '';
+          for (var i = ev.resultIndex; i < ev.results.length; i++) t += ev.results[i][0].transcript;
+          inp.value = t.trim();
+          if (ev.results[ev.results.length - 1].isFinal) toast('سمعت: ' + t.trim() + ' — دوس نفّذ');
+        };
+        rec.onerror = function (ev) {
+          var m = ev.error || '';
+          if (m === 'not-allowed' || m === 'service-not-allowed') toast('المتصفح رافض المايك — اسمح للموقع بالميكروفون');
+          else toast('المايك وقع (' + m + ') — اكتب الأمر بدل ما تتكلم');
+        };
+        rec.onend = function () { listening = false; mic.textContent = 'اتكلم بالأمر'; mic.style.borderColor = 'rgba(255,255,255,.18)'; };
+        try { rec.start(); } catch (err) { toast('مش قادر أشغّل المايك هنا'); }
+      });
+      panel.appendChild(inp); panel.appendChild(go); panel.appendChild(mic); panel.appendChild(chips);
       document.body.appendChild(panel);
 
       function doRun(text) {
