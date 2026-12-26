@@ -178,7 +178,64 @@
     window.__cam = { reset: reset, setBrowse: setBrowse, pan: pan, state: cam };
   }
 
+    // ===== منع انزلاق اللاعب =====
+    // 1) مفاتيح بتعلق لو التاب اتقفل أو الإصبع اتشال بره الزرار
+    // 2) ضغطة على مكان مستحيل بتسيب اللاعب بيمشي في الحيطة على الفاضي
+    function initAntiDrift(H) {
+      var W = H.world, K = H.keys;
+      var dirs = ['arrowup', 'arrowdown', 'arrowleft', 'arrowright'];
+      var held = { arrowup: false, arrowdown: false, arrowleft: false, arrowright: false };
+      var byPointer = {};
+      var keyMap = { arrowup: 'arrowup', arrowdown: 'arrowdown', arrowleft: 'arrowleft', arrowright: 'arrowright', w: 'arrowup', s: 'arrowdown', a: 'arrowleft', d: 'arrowright' };
+
+      function releaseAll() {
+        dirs.forEach(function (k) { held[k] = false; try { K[k] = false; } catch (e) {} });
+        byPointer = {};
+      }
+
+      window.addEventListener('keydown', function (e) {
+        var k = keyMap[(e.key || '').toLowerCase()];
+        if (k) held[k] = true;
+      }, true);
+      window.addEventListener('keyup', function (e) {
+        var k = keyMap[(e.key || '').toLowerCase()];
+        if (k) held[k] = false;
+      }, true);
+
+      var dirBtn = { up: 'arrowup', down: 'arrowdown', left: 'arrowleft', right: 'arrowright' };
+      document.addEventListener('pointerdown', function (e) {
+        var b = e.target && e.target.closest ? e.target.closest('[data-dir]') : null;
+        if (!b) return;
+        var k = dirBtn[b.dataset.dir];
+        if (!k) return;
+        held[k] = true;
+        byPointer[e.pointerId] = k;
+      }, true);
+      function upHandler(e) {
+        var k = byPointer[e.pointerId];
+        if (k) { held[k] = false; delete byPointer[e.pointerId]; }
+      }
+      window.addEventListener('pointerup', upHandler, true);
+      window.addEventListener('pointercancel', function (e) { upHandler(e); releaseAll(); }, true);
+      window.addEventListener('blur', releaseAll);
+      document.addEventListener('visibilitychange', function () { if (document.hidden) releaseAll(); });
+
+      // مراجعة كل ٢٠٠ مللي: أي مفتاح شغال في اللعبة ومش مضغوط فعلًا يتقفل
+      setInterval(function () {
+        dirs.forEach(function (k) { if (K[k] && !held[k]) K[k] = false; });
+        var p = W.player;
+        if (W.target) {
+          var moved = Math.hypot(p.x - (W.__adX || 0), p.y - (W.__adY || 0));
+          var far = Math.hypot(W.target.x - p.x, W.target.y - p.y) > 2;
+          if (moved < 0.8 && far) { W.__adStuck = (W.__adStuck || 0) + 1; } else { W.__adStuck = 0; }
+          if (W.__adStuck >= 3) { W.target = null; W.__adStuck = 0; }
+        } else { W.__adStuck = 0; }
+        W.__adX = p.x; W.__adY = p.y;
+      }, 200);
+    }
+
     initCamera(H);
+    initAntiDrift(H);
     window.__extra = { gatherInOffice: gatherInOffice, backToDesks: backToDesks, run: run };
   });
 })();
