@@ -42,10 +42,45 @@
       toast('نفّذت: رجعوا لمكاتبهم');
     }
 
+    function callEmployee(query) {
+      var q = norm(query);
+      var p = W.player;
+      var pool = W.npcs.filter(function (n) { return n.id !== 'hamada' && n.id.indexOf('assist') !== 0; });
+      var n = null;
+      if (q) {
+        for (var i = 0; i < pool.length; i++) { if (norm(pool[i].name).indexOf(q) >= 0) { n = pool[i]; break; } }
+      }
+      if (!n && !q) {
+        var best = 1e9;
+        pool.forEach(function (c) { var d = Math.hypot(c.x - p.x, c.y - p.y); if (d < best) { best = d; n = c; } });
+      }
+      if (!n) return false;
+      var spot = { x: p.x + 20, y: p.y + 36 };
+      var room = p.room;
+      var rect = H.RECTS[room];
+      var same = n.room === room;
+      n.room = room;
+      n.seated = false; n.sitTimer = 0; n.wait = 0;
+      if (!same) {
+        n.x = rect ? rect.x + rect.w / 2 : spot.x;
+        n.y = rect ? rect.y + rect.h - 10 : spot.y + 60;
+      }
+      n.path = [{ x: spot.x, y: spot.y }];
+      n.wp = 0; n.moving = true;
+      n.face = p.x > n.x ? 1 : -1;
+      W.__called = n.id; W.__calledSaid = 0;
+      say(W, n.name + ' جاي على مكتبك');
+      toast('نفّذت: ناديت ' + n.name);
+      return true;
+    }
+
     function run(text) {
       var v = norm(text);
       if (/(اتجمع|تتجمع|تجمعوا|كلكم|كل الشركة)/.test(v) && /مكتب/.test(v)) return gatherInOffice(), true;
       if (/(ارجع|مكاتبكم|شغلكم|مكانكم)/.test(v)) return backToDesks(), true;
+      var m = v.match(/^(?:نادي|ناد|تعالى يا|هات|كلم|جيب)\s+(.+)$/);
+      if (m && callEmployee(m[1])) return true;
+      if (/^(نادي|ناد)\s*$/.test(v) && callEmployee('')) return true;
       if (/(بريك|راحة)/.test(v)) { if (window.__runOrder) window.__runOrder(W, 'بريك للكل', 'cafe'); say(W, 'بريك للكل'); toast('نفّذت: بريك'); return true; }
       if (/(اجتماع|استعدوا)/.test(v)) { if (window.__runOrder) window.__runOrder(W, 'اجتماع للكل', 'meeting'); say(W, 'كلكم في قاعة الاجتماعات'); toast('نفّذت: اجتماع'); return true; }
       return false;
@@ -230,6 +265,18 @@
           if (moved < 0.8 && far) { W.__adStuck = (W.__adStuck || 0) + 1; } else { W.__adStuck = 0; }
           if (W.__adStuck >= 3) { W.target = null; W.__adStuck = 0; }
         } else { W.__adStuck = 0; }
+        if (W.__called) {
+          var c = null;
+          for (var i = 0; i < W.npcs.length; i++) { if (W.npcs[i].id === W.__called) { c = W.npcs[i]; break; } }
+          if (c && !c.moving) {
+            c.face = p.x > c.x ? 1 : -1;
+            if (!W.__calledSaid) {
+              W.__calledSaid = 1;
+              var ln = (c.lines && c.lines.length) ? c.lines[0] : 'حاضر يا باشا';
+              say(W, c.name + ': ' + ln);
+            }
+          }
+        }
         W.__adX = p.x; W.__adY = p.y;
       }, 200);
     }
